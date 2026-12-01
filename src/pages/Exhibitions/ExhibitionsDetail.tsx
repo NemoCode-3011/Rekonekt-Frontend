@@ -1,6 +1,6 @@
 import { useParams } from "react-router-dom";
 import ArrowLink from "../../components/ui/ArrowLink";
-import ChapterList from "../../features/exhibitions/components/ChapterList";
+import ExhibitionAudioGuide from "../../features/exhibitions/components/ExhibitionAudioGuide";
 import ExhibitionHero from "../../features/exhibitions/components/ExhibitionHero";
 import { useExhibitionDetail } from "../../features/exhibitions/hooks/useExhibitionDetail";
 
@@ -60,7 +60,13 @@ function ExhibitionDetail() {
   return (
     <div>
       <ExhibitionHero exhibition={exhibition} chapterCount={sections.length} />
-      <ChapterList experienceSlug={exhibition.slug} sections={sections} />
+      {sections.length > 0 && (
+        <ExhibitionAudioGuide
+          key={exhibition.slug}
+          slug={exhibition.slug}
+          sections={sections}
+        />
+      )}
     </div>
   );
 }
