@@ -268,7 +268,7 @@ export default function SignIn({ mode = "visitor" }: SignInProps) {
       {!isAdminLogin && (
         <div className="mt-8">
           <p className="mb-4 text-center text-body-s text-muted">or</p>
-          <GoogleAuthButton mode="signin" />
+          <GoogleAuthButton />
         </div>
       )}
 

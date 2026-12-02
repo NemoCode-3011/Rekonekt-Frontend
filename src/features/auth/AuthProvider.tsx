@@ -33,6 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(nextUser);
   }, []);
 
+  const setContextUser = useCallback(
+    (nextUser: User | null) => {
+      authRequestId.current += 1;
+      setAuthUser(nextUser);
+      setLoading(false);
+      setAuthUnavailable(false);
+    },
+    [setAuthUser],
+  );
+
   const clearLocalSession = useCallback(() => {
     authRequestId.current += 1;
     clearUserDataCaches();
@@ -92,15 +102,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
+    const requestId = ++authRequestId.current;
     getCurrentUser()
       .then((currentUser) => {
-        if (active) {
+        if (active && requestId === authRequestId.current) {
           setAuthUser(currentUser);
           setAuthUnavailable(false);
         }
       })
       .catch((error: unknown) => {
-        if (active) {
+        if (active && requestId === authRequestId.current) {
           setAuthUser(null);
           setAuthUnavailable(
             !(error instanceof ApiError && error.status === 401),
@@ -108,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active && requestId === authRequestId.current) setLoading(false);
       });
     return () => {
       active = false;
@@ -164,7 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         authUnavailable,
-        setUser: setAuthUser,
+        setUser: setContextUser,
         refreshUser,
         clearLocalSession,
         logout,

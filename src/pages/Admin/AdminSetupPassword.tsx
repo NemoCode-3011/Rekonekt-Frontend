@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { setupAdminPassword } from "../../features/admin/api/team";
+import { useAuth } from "../../features/auth/auth-context";
 import {
   ApiError,
   getApiErrorMessage,
@@ -10,6 +11,8 @@ import {
 } from "../../services/api/client";
 
 export default function AdminSetupPassword() {
+  const navigate = useNavigate();
+  const { refreshUser } = useAuth();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const [password, setPassword] = useState("");
@@ -17,6 +20,7 @@ export default function AdminSetupPassword() {
   const [passwordError, setPasswordError] = useState("");
   const [saving, setSaving] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [autoSignInFailed, setAutoSignInFailed] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -34,6 +38,16 @@ export default function AdminSetupPassword() {
     setSaving(true);
     try {
       await setupAdminPassword(token, password);
+      try {
+        const user = await refreshUser();
+        if (user.role === "admin" || user.role === "super admin") {
+          navigate("/admin/dashboard", { replace: true });
+          return;
+        }
+      } catch {
+        // The password was set; offer a sign-in route if session refresh fails.
+      }
+      setAutoSignInFailed(true);
       setComplete(true);
     } catch (caught) {
       const apiError =
@@ -73,7 +87,9 @@ export default function AdminSetupPassword() {
               Your password is ready.
             </h1>
             <p role="status" className="mt-4 text-body-m text-muted">
-              You can now sign in to the REKÒ admin studio.
+              {autoSignInFailed
+                ? "Your password is set, but automatic sign-in couldn’t be confirmed. Please sign in to the REKÒ admin studio."
+                : "You can now sign in to the REKÒ admin studio."}
             </p>
             <Link
               to="/admin/login"

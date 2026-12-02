@@ -179,6 +179,12 @@ function Settings() {
       }));
       if (error instanceof ApiError && error.code === "CURRENT_PASSWORD_INCORRECT") {
         setPasswordErrors({ current: "This password doesn't match your current password." });
+      } else if (error instanceof ApiError && error.code === "PASSWORD_REUSE") {
+        setPasswordErrors((current) => ({
+          ...current,
+          next:
+            error.message || "Choose a password you haven't used before.",
+        }));
       } else if (error instanceof ApiError && error.code === "RATE_LIMITED") {
         showToast("Password changes are temporarily limited. Please try again shortly.", "error");
         setPasswordWait(error.retryAfterSeconds ?? 0);

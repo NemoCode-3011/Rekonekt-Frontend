@@ -12,6 +12,7 @@ import {
   changePassword,
   forgotPassword,
   getCurrentUser,
+  googleSignIn,
   resendOtp,
   resetPassword,
   signIn,
@@ -91,6 +92,25 @@ describe("session auth API contract", () => {
     });
     expect(httpMock.get).toHaveBeenCalledWith("/auth/me", {
       timeout: 15_000,
+    });
+  });
+
+  it("sends a Google credential without a signup or sign-in mode", async () => {
+    const user = {
+      id: 8,
+      name: "Google visitor",
+      email: "visitor@example.com",
+      role: "visitor",
+      preferred_language: "en",
+      is_verified: true,
+    };
+    httpMock.post.mockResolvedValue({
+      data: { message: "Signed in.", data: user },
+    });
+
+    await expect(googleSignIn("google-credential")).resolves.toEqual(user);
+    expect(httpMock.post).toHaveBeenCalledWith("/auth/google", {
+      credential: "google-credential",
     });
   });
 });

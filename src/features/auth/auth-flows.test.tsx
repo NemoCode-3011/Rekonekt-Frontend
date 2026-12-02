@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -38,6 +39,7 @@ import SignIn from "../../pages/Auth/SignIn";
 import SignUp from "../../pages/Auth/SignUp";
 import Verify from "../../pages/Auth/Verify";
 import ForgotPassword from "../../pages/Auth/ForgotPassword";
+import ResetPassword from "../../pages/Auth/ResetPassword";
 import { useAuth } from "./auth-context";
 import { registerUserDataCache } from "./userDataCache";
 import type { User } from "./types";
@@ -90,6 +92,7 @@ function renderAuthRoute(
           <Route path="/auth/signup" element={<SignUp />} />
           <Route path="/auth/verify" element={<Verify />} />
           <Route path="/auth/forgot-password" element={<ForgotPassword />} />
+          <Route path="/auth/reset-password" element={<ResetPassword />} />
           <Route path="/auth/login" element={element} />
           <Route path="/" element={<p>Home destination</p>} />
         </Routes>
@@ -278,6 +281,60 @@ describe("session authentication flows", () => {
     expect(screen.queryByText(/We sent a/)).not.toBeInTheDocument();
   });
 
+  it("keeps the reset email and code after PASSWORD_REUSE so the user can retry", async () => {
+    authApi.resetPassword
+      .mockRejectedValueOnce(
+        new ApiError(
+          400,
+          "Choose a password you haven't used before.",
+          "PASSWORD_REUSE",
+        ),
+      )
+      .mockResolvedValueOnce({
+        code: "PASSWORD_RESET",
+        message: "Password reset.",
+        data: null,
+      });
+    const auth = makeAuthContext();
+    renderAuthRoute(
+      "/auth/reset-password",
+      <p>Sign in destination</p>,
+      null,
+      auth,
+    );
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "visitor@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password reset code"), {
+      target: { value: "123456" },
+    });
+    fireEvent.change(screen.getByLabelText("New password"), {
+      target: { value: "previous-password" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+
+    expect(
+      await screen.findByRole("alert"),
+    ).toHaveTextContent("Choose a password you haven't used before.");
+    expect(screen.getByLabelText("Email")).toHaveValue("visitor@example.com");
+    expect(screen.getByLabelText("Password reset code")).toHaveValue("123456");
+    expect(screen.getByLabelText("New password")).toHaveValue("");
+
+    fireEvent.change(screen.getByLabelText("New password"), {
+      target: { value: "different-password" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+
+    expect(await screen.findByText("Password updated")).toBeInTheDocument();
+    expect(authApi.resetPassword).toHaveBeenNthCalledWith(
+      2,
+      "visitor@example.com",
+      "123456",
+      "different-password",
+    );
+    expect(auth.clearLocalSession).toHaveBeenCalledTimes(1);
+  });
+
   it("verifies email without logging in and waits for deliberate sign-in", async () => {
     const auth = makeAuthContext();
     authApi.verifyOtp.mockResolvedValue({
@@ -369,6 +426,48 @@ describe("session authentication flows", () => {
     expect(await screen.findByText("Current: signed out")).toBeInTheDocument();
     expect(authApi.logout).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Scoped cache: cleared")).toBeInTheDocument();
+  });
+
+  it("does not overwrite a newly authenticated user with stale initial session data", async () => {
+    let resolveInitial: (user: User) => void = () => undefined;
+    authApi.getCurrentUser.mockReturnValueOnce(
+      new Promise<User>((resolve) => {
+        resolveInitial = resolve;
+      }),
+    );
+
+    function AuthProbe() {
+      const { user, loading, setUser } = useAuth();
+      return (
+        <>
+          <p>Current: {user?.name ?? "signed out"}</p>
+          <p>{loading ? "loading" : "ready"}</p>
+          <button type="button" onClick={() => setUser(userB)}>
+            Continue Google sign-in
+          </button>
+        </>
+      );
+    }
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <AuthProbe />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue Google sign-in" }),
+    );
+    expect(await screen.findByText("Current: User B")).toBeInTheDocument();
+
+    await act(async () => {
+      resolveInitial(userA);
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText("Current: User B")).toBeInTheDocument();
   });
 
   it("treats a 401 as signed out and other /me failures as retryable", async () => {

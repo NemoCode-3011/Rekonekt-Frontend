@@ -10,9 +10,9 @@ if (!clientId) {
   console.warn("VITE_GOOGLE_CLIENT_ID is not set, so Google sign-in is hidden.");
 }
 
-export default function GoogleAuthButton({ mode }: { mode: "signin" | "signup" }) {
+export default function GoogleAuthButton() {
   const navigate = useNavigate();
-  const { refreshUser, showToast } = useAuth();
+  const { setUser, showToast } = useAuth();
   const from = (useLocation().state as { from?: string } | null)?.from;
 
   // No client ID set up yet: show nothing instead of a broken button.
@@ -26,10 +26,13 @@ export default function GoogleAuthButton({ mode }: { mode: "signin" | "signup" }
     if (!credential) return failed();
 
     try {
-      await googleSignIn(credential, mode);
-      await refreshUser();
+      const user = await googleSignIn(credential);
+      setUser(user);
       showToast("You're signed in.");
-      navigate(from ?? "/", { replace: true });
+      navigate(
+        user.role === "visitor" ? (from ?? "/") : "/admin/dashboard",
+        { replace: true },
+      );
     } catch (err) {
       failed(err instanceof ApiError ? err.message : undefined);
     }

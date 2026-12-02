@@ -129,13 +129,9 @@ export async function getCulturalGroups() {
   return res.data.data;
 }
 
-export async function googleSignIn(
-  credential: string,
-  mode: "signin" | "signup",
-) {
+export async function googleSignIn(credential: string) {
   const res = await http.post<{ message: string; data: User }>("/auth/google", {
     credential,
-    mode,
   });
   return res.data.data;
 }

@@ -68,6 +68,13 @@ export default function ResetPassword() {
           : new ApiError(0, "We’re having trouble connecting. Try again shortly.");
       setFieldErrors(getApiFieldErrors(err));
       switch (apiError.code) {
+        case "PASSWORD_REUSE":
+          setNewPassword("");
+          setError(
+            apiError.message ||
+              "Choose a password you haven't used before.",
+          );
+          break;
         case "INVALID_OTP":
           setError("That reset code isn't correct. Check it and try again.");
           break;
