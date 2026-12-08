@@ -1,25 +1,41 @@
-# REKÒ — Digital Museum of Nigerian History
+# REKÒ Frontend
 
-REKÒ helps people explore Nigerian history, culture, and the stories shaping the present. Visitors can discover exhibitions, experiences, stories, people, places, events, and artifacts, and follow the connections between them.
+REKÒ is a digital museum of Nigerian history. Visitors explore exhibitions, stories, people, places, events and artifacts, and follow the connections between them. The first exhibition covers the Benin Empire.
+
+REKÒ is one product split across two repositories:
+
+- **Frontend** (this repo): the React app visitors and admins use.
+- **[Backend](https://github.com/NemoCode-3011/Rekonekt-Backend):** the Express API, PostgreSQL database, Redis and media storage behind it.
+
+**Live site:** https://reko-tan.vercel.app/
 
 ## Features
 
-- Browse exhibitions, stories, people, places, events, and artifacts.
-- Create an account, verify an email address, sign in, and manage account settings.
-- Use bookmarks, notes, and learning progress features.
-- Manage museum content through protected admin pages.
-- Explore selected objects through interactive 3D experiences.
-- Search and navigate the museum across responsive layouts.
+**For visitors**
 
+- Browse exhibitions, stories, people, places, events, artifacts and "hidden wonders", and follow the links between them.
+- Exhibition chapters with sources, and a read-aloud player that narrates each section.
+- A 3D object viewer with annotated story markers, and a 3D museum hall scene.
+- Places and wonders on an interactive map.
+- Search that works with or without accents (for example "Ọba" or "Oba").
+- Accounts with email verification or Google sign-in, plus bookmarks, notes and learning progress.
+
+**For the museum team**
+
+- A protected admin area for exhibitions, stories, people, places, events, artifacts and wonders.
+- A rich-text editor, a map-based location picker, picture uploads and source links.
+- Team management with admin and super-admin roles, invites and a warning before leaving unsaved changes.
 
 ## Tech stack
 
-- React 19, TypeScript, and Vite
+- React 19, TypeScript and Vite
 - React Router and Axios
 - Tailwind CSS 4
-- Three.js, React Three Fiber, and Drei
-- GSAP and Framer Motion
+- Three.js, React Three Fiber and Drei for the 3D viewer
+- Framer Motion and Lenis for motion and smooth scrolling
+- Leaflet for maps, Quill for rich text and DOMPurify for sanitising it
 - Vitest and React Testing Library
+- GitHub Actions runs the build, lint and tests on every push
 
 ## Requirements
 
@@ -76,13 +92,18 @@ npm test         # Run the Vitest test suite
 
 ## Project structure
 
-- `src/pages/` — route-level pages
-- `src/features/` — feature modules such as auth, admin, bookmarks, and search
-- `src/components/` — shared UI and navigation
-- `src/layouts/` — shared page layouts
-- `src/services/api/` — API client configuration
+- `src/pages/`: route-level pages
+- `src/features/`: feature modules such as auth, admin, exhibitions, the 3D object viewer, search and bookmarks
+- `src/components/`: shared UI and navigation
+- `src/layouts/`: shared page layouts
+- `src/lib/`: small shared helpers (dates, rich text, search text, YouTube links)
+- `src/services/api/`: API client configuration
+
+## 3D models
+
+The 3D models in `public/models/` are third-party models used under public licences. The object viewer shows each model's credit next to it, and new objects are added in `src/features/object-viewer/objects.ts`.
 
 
 ## Related project
 
-The [REKÒ Backend](https://github.com/NemoCode-3011/Rekonekt-Backend) provides the API and data services used by this frontend.
+The [REKÒ Backend](https://github.com/NemoCode-3011/Rekonekt-Backend) provides the API, database and media services this app uses.
