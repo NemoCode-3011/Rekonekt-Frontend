@@ -911,7 +911,13 @@ function Hall({
               </div>
               <button
                 type="button"
-                onClick={() => onFocus(null)}
+                // Keep the click on the button, so it doesn't also hit the picture behind it.
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onFocus(null);
+                }}
                 className="pointer-events-auto rounded-full border px-6 text-xs uppercase tracking-widest"
                 style={{
                   minHeight: 44,

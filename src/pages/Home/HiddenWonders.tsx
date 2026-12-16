@@ -8,7 +8,7 @@ import {
 import ArrowLink from "../../components/ui/ArrowLink";
 import { getWonders } from "../../features/wonders/api";
 import { wonderTypeLabel } from "../../features/wonders/types";
-import awhum from "../../assets/images/hero/awhum-waterfall-and-cave1.png";
+import awhum from "../../assets/images/hero/awhum-waterfall-and-cave1.webp";
 import obudu from "../../assets/images/hero/obudu5.jpg";
 import agbokim from "../../assets/images/hero/Agbokim.jpg";
 

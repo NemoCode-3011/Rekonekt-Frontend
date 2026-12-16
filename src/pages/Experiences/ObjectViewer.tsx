@@ -292,6 +292,7 @@ function Viewer({ config, slug }: { config: ObjectConfig; slug: string }) {
             onIntroDone={handleIntroDone}
             onInteract={handleInteract}
             onSelect={select}
+            onClose={close}
             onPick={setPicked}
           />
         </SceneBoundary>

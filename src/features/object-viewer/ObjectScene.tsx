@@ -1,4 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Canvas,
   useFrame,
@@ -58,6 +65,7 @@ export interface SceneProps {
   onIntroDone: () => void;
   onInteract: () => void;
   onSelect: (index: number) => void;
+  onClose: () => void;
   onPick: (pick: PickResult) => void;
 }
 
@@ -602,7 +610,16 @@ function Marker({
   return (
     <group ref={anchor} position={story.position}>
       <Html center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
-        <div ref={wrapper} style={{ opacity: 0 }}>
+        {/* The 3D scene listens for clicks on the box around the canvas, so a
+            click on this button would also land on whatever sits behind it
+            (like the Yemoja portrait). Stopping it here keeps it on the button. */}
+        <div
+          ref={wrapper}
+          style={{ opacity: 0 }}
+          onPointerDown={(event) => event.stopPropagation()}
+          onPointerUp={(event) => event.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
+        >
           <button
             type="button"
             onClick={() => onSelect(index)}
@@ -756,6 +773,16 @@ export default function ObjectScene(props: SceneProps) {
   // Which wall picture the camera is zoomed on (null = looking at the main object).
   const [hallFocus, setHallFocus] = useState<number | null>(null);
 
+  // Opening a wall picture closes the object's info box, so the two never show together.
+  const { onClose } = props;
+  const focusHall = useCallback(
+    (index: number | null) => {
+      if (index !== null) onClose();
+      setHallFocus(index);
+    },
+    [onClose],
+  );
+
   // Tells the page, so the text about the main object can fade away.
   useEffect(() => {
     document.documentElement.toggleAttribute(
@@ -787,7 +814,7 @@ export default function ObjectScene(props: SceneProps) {
             finale={finale}
             lightPosition={LIGHT_POSITION}
             focus={hallFocus}
-            onFocus={setHallFocus}
+            onFocus={focusHall}
           />
         )}
 

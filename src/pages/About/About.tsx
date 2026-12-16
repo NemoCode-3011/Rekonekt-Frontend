@@ -5,12 +5,14 @@ import ArrowLink from "../../components/ui/ArrowLink";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const imageModules = import.meta.glob("../../assets/**/*.{jpg,jpeg,png,webp,avif}", {
+// Only the About photos (about*, plus then/now for the comparison once they're added).
+// A wider pattern copies every image in src/assets into the build.
+const imageModules = import.meta.glob("../../assets/images/hero/{about*,then,now}.{jpg,jpeg,png,webp,avif}", {
   eager: true,
   import: "default",
 }) as Record<string, string>;
 
-// Finds a file named <name> (any image extension) anywhere under src/assets.
+// Finds a photo named <name> (any image extension) among those images.
 function findImage(name: string): string | undefined {
   const path = Object.keys(imageModules).find((p) => {
     const base = p.split("/").pop() ?? "";
