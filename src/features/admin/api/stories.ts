@@ -1,5 +1,5 @@
 import { http } from "../../../services/api/client";
-import { clean, withSlug } from "./workspace";
+import { clean, optionalChanges, withSlug } from "./workspace";
 
 type Values = Record<string, string>;
 type Reply<T> = { message: string; data: T };
@@ -74,9 +74,31 @@ export function createAdminStory(values: Values) {
   });
 }
 
-/** Saves the details. The slug is not changed, so the story's address stays the same. */
+/**
+ * Saves the details. The slug is not changed, so the story's address stays the same.
+ * Emptying an optional field in the form clears it.
+ */
 export function updateAdminStory(id: number, values: Values) {
-  return http.patch(`/stories/${id}`, body(values));
+  return http.patch(`/stories/${id}`, {
+    ...clean({
+      title: values.title?.trim(),
+      content: values.content?.trim(),
+      category: values.category,
+    }),
+    ...optionalChanges(values, {
+      excerpt: "excerpt",
+      didYouKnow: "didYouKnow",
+      coverImageUrl: "coverImageUrl",
+      coverImageAlt: "coverImageAlt",
+      coverImageCredit: "imageCredit",
+      didYouKnowImageUrl: "didYouKnowImageUrl",
+      didYouKnowImageAlt: "didYouKnowImageAlt",
+      didYouKnowImageCredit: "didYouKnowImageCredit",
+      bodyImageUrl: "bodyImageUrl",
+      bodyImageAlt: "bodyImageAlt",
+      bodyImageCredit: "bodyImageCredit",
+    }),
+  });
 }
 
 /** Connects the story to an exhibition chapter, or pass null to make it standalone. */

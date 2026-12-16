@@ -32,6 +32,17 @@ export function orNull(value: string | undefined) {
   return value && value.trim() !== "" ? value : null;
 }
 
+// For updates: sends the optional fields the form actually has (api name -> form
+// field name). A blank one goes as null so the server clears it. Fields the form
+// doesn't show are left out, so they keep what's saved.
+export function optionalChanges(values: Values, fields: Record<string, string>) {
+  return Object.fromEntries(
+    Object.entries(fields)
+      .filter(([, formName]) => formName in values)
+      .map(([apiName, formName]) => [apiName, orNull(values[formName])]),
+  );
+}
+
 export function slugify(text: string) {
   const slug = text
     .toLowerCase()
@@ -157,16 +168,16 @@ export async function createExhibitionFromForm(values: Values) {
   );
 }
 
+// Emptying an optional field in the form clears it
 export function updateExhibition(id: number, values: Values) {
-  return http.patch(
-    `/exhibitions/${id}`,
-    clean({
-      title: values.title.trim(),
-      subtitle: values.subtitle,
-      description: values.description,
-      coverImageUrl: values.coverImageUrl,
+  return http.patch(`/exhibitions/${id}`, {
+    title: values.title.trim(),
+    ...optionalChanges(values, {
+      subtitle: "subtitle",
+      description: "description",
+      coverImageUrl: "coverImageUrl",
     }),
-  );
+  });
 }
 
 export function publishExhibition(id: number) {
@@ -197,14 +208,13 @@ export function addChapter(
 }
 
 export function updateChapter(id: number, values: Values) {
-  return http.patch(
-    `/sections/${id}`,
-    clean({
-      title: values.title.trim(),
-      introduction: values.introduction,
-      heroImageUrl: values.heroImageUrl,
+  return http.patch(`/sections/${id}`, {
+    title: values.title.trim(),
+    ...optionalChanges(values, {
+      introduction: "introduction",
+      heroImageUrl: "heroImageUrl",
     }),
-  );
+  });
 }
 
 // ---------- Content inside a chapter (each one is connected for you) ----------
