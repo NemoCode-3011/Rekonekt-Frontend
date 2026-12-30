@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { Headphones } from "lucide-react";
 import { formatYearRange } from "../../../lib/dates";
 import type { Exhibition } from "../types/exhibitions";
 
@@ -8,6 +9,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 interface ExhibitionHeroProps {
   exhibition: Exhibition;
   chapterCount: number;
+  onListen?: () => void;
 }
 
 function CoverImage({ exhibition }: { exhibition: Exhibition }) {
@@ -42,7 +44,7 @@ function CoverImage({ exhibition }: { exhibition: Exhibition }) {
   );
 }
 
-function ExhibitionHero({ exhibition, chapterCount }: ExhibitionHeroProps) {
+function ExhibitionHero({ exhibition, chapterCount, onListen }: ExhibitionHeroProps) {
   const years = formatYearRange(exhibition.start_date, exhibition.end_date);
   const paragraphs = exhibition.description?.split(/\n+/).filter(Boolean) ?? [];
 
@@ -98,6 +100,18 @@ function ExhibitionHero({ exhibition, chapterCount }: ExhibitionHeroProps) {
               →
             </span>
           </Link>
+        )}
+
+        {/* Reading comes first; listening is the other way in */}
+        {chapterCount > 0 && onListen && (
+          <button
+            type="button"
+            onClick={onListen}
+            className="mt-3 flex min-h-12 items-center justify-center gap-3 border border-deep-forest/25 px-6 font-sans text-label font-medium uppercase tracking-widest text-heritage-green transition-colors hover:border-heritage-green hover:bg-heritage-green hover:text-ivory"
+          >
+            <Headphones size={17} strokeWidth={1.7} aria-hidden />
+            Listen to this exhibition
+          </button>
         )}
       </div>
     </section>

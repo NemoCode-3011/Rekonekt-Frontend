@@ -16,6 +16,8 @@ import { SplashProvider } from "./components/splash/SplashProvider";
 import { SplashLayer } from "./components/splash/SplashScreen";
 import PageLoader from "./components/ui/PageLoader";
 import { Analytics } from "@vercel/analytics/react";
+import { AudioGuideProvider } from "./features/exhibitions/audio/AudioGuideProvider";
+import AudioMiniPlayer from "./features/exhibitions/audio/AudioMiniPlayer";
 
 const Home = lazy(() => import("./pages/Home/Home"));
 const SourcesMethodology = lazy(
@@ -78,142 +80,146 @@ function App() {
       <SplashLayer />
       <BookmarksProvider>
         <DiscoveryProvider>
-          <Scrolltotop />
-          <PageChange />
-          <Suspense fallback={<PageLoader fullScreen />}>
-            <Routes>
-              {/* Public / visitor experience */}
-              <Route element={<GlobalLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/explore" element={<Explore />} />
-                <Route path="/explore/exhibitions" element={<Exhibitions />} />
-                <Route
-                  path="/explore/people"
-                  element={<CollectionPage kind="people" />}
-                />
-                <Route
-                  path="/explore/events"
-                  element={<CollectionPage kind="events" />}
-                />
-                <Route path="/explore/places" element={<Places />} />
-                <Route path="/places/:slug" element={<PlaceDetail />} />
-                <Route
-                  path="/explore/artifacts"
-                  element={<CollectionPage kind="artifacts" />}
-                />
-                <Route
-                  path="/exhibitions/:slug"
-                  element={<ExhibitionDetail />}
-                />
-                <Route path="/search" element={<Search />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/sources" element={<SourcesMethodology />} />
-                <Route path="/privacy" element={<PrivacyPolicy />} />
-                <Route path="/terms" element={<TermsOfUse />} />
-                <Route path="/stories" element={<Stories />} />
-                <Route path="/stories/:slug" element={<StoryDetail />} />
-                <Route path="/people/:slug" element={<PersonPage />} />
-                <Route path="/events/:id" element={<EventPage />} />
-                <Route path="/wonders" element={<Wonders />} />
-                <Route path="/wonders/:slug" element={<WonderDetail />} />
+          <AudioGuideProvider>
+            <Scrolltotop />
+            <PageChange />
+            <Suspense fallback={<PageLoader fullScreen />}>
+              <Routes>
+                {/* Public / visitor experience */}
+                <Route element={<GlobalLayout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/explore" element={<Explore />} />
+                  <Route path="/explore/exhibitions" element={<Exhibitions />} />
+                  <Route
+                    path="/explore/people"
+                    element={<CollectionPage kind="people" />}
+                  />
+                  <Route
+                    path="/explore/events"
+                    element={<CollectionPage kind="events" />}
+                  />
+                  <Route path="/explore/places" element={<Places />} />
+                  <Route path="/places/:slug" element={<PlaceDetail />} />
+                  <Route
+                    path="/explore/artifacts"
+                    element={<CollectionPage kind="artifacts" />}
+                  />
+                  <Route
+                    path="/exhibitions/:slug"
+                    element={<ExhibitionDetail />}
+                  />
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/sources" element={<SourcesMethodology />} />
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsOfUse />} />
+                  <Route path="/stories" element={<Stories />} />
+                  <Route path="/stories/:slug" element={<StoryDetail />} />
+                  <Route path="/people/:slug" element={<PersonPage />} />
+                  <Route path="/events/:id" element={<EventPage />} />
+                  <Route path="/wonders" element={<Wonders />} />
+                  <Route path="/wonders/:slug" element={<WonderDetail />} />
 
-                {/* Visitor account */}
-                <Route path="/account" element={<RequireAuth />}>
-                  <Route element={<AccountLayout />}>
-                    <Route index element={<Navigate to="profile" replace />} />
+                  {/* Visitor account */}
+                  <Route path="/account" element={<RequireAuth />}>
+                    <Route element={<AccountLayout />}>
+                      <Route index element={<Navigate to="profile" replace />} />
 
-                    <Route path="profile" element={<Profile />} />
-                    <Route path="progress" element={<Progress />} />
-                    <Route path="bookmarks" element={<Bookmarks />} />
-                    <Route path="settings" element={<Settings />} />
+                      <Route path="profile" element={<Profile />} />
+                      <Route path="progress" element={<Progress />} />
+                      <Route path="bookmarks" element={<Bookmarks />} />
+                      <Route path="settings" element={<Settings />} />
+                    </Route>
+                  </Route>
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+
+                {/* Admin authentication */}
+                <Route path="/admin/login" element={<AdminSignIn />} />
+                <Route
+                  path="/admin/setup-password"
+                  element={<AdminSetupPassword />}
+                />
+
+                {/* Admin */}
+                <Route path="/admin" element={<RequireAdmin />}>
+                  <Route element={<AdminLayout />}>
+                    <Route index element={<Navigate to="dashboard" replace />} />
+                    <Route path="dashboard" element={<Dashboard />} />
+                    <Route path="exhibitions" element={<AdminExhibitions />} />
+                    <Route
+                      path="exhibitions/:id"
+                      element={<ExhibitionWorkspace />}
+                    />
+                    <Route path="stories" element={<AdminStories />} />
+                    <Route path="stories/:id" element={<AdminStoryEditor />} />
+                    <Route path="wonders" element={<AdminWonders />} />
+                    <Route path="wonders/:id" element={<AdminWonderEditor />} />
+                    <Route
+                      path="events"
+                      element={<AdminContentLibrary kind="events" />}
+                    />
+                    <Route
+                      path="events/:id"
+                      element={<AdminContentLibrary kind="events" />}
+                    />
+                    <Route
+                      path="people"
+                      element={<AdminContentLibrary kind="people" />}
+                    />
+                    <Route
+                      path="people/:id"
+                      element={<AdminContentLibrary kind="people" />}
+                    />
+                    <Route
+                      path="places"
+                      element={<AdminContentLibrary kind="places" />}
+                    />
+                    <Route
+                      path="places/:id"
+                      element={<AdminContentLibrary kind="places" />}
+                    />
+
+                    <Route
+                      path="artifacts"
+                      element={<AdminContentLibrary kind="artifacts" />}
+                    />
+                    <Route
+                      path="artifacts/:id"
+                      element={<AdminContentLibrary kind="artifacts" />}
+                    />
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route element={<RequireSuperAdmin />}>
+                      <Route path="team" element={<Team />} />
+                    </Route>
                   </Route>
                 </Route>
-                <Route path="*" element={<NotFound />} />
-              </Route>
 
-              {/* Admin authentication */}
-              <Route path="/admin/login" element={<AdminSignIn />} />
-              <Route
-                path="/admin/setup-password"
-                element={<AdminSetupPassword />}
-              />
+                {/* Immersive experience */}
+                <Route path="/experiences/:slug" element={<ExperienceDetail />} />
+                <Route
+                  path="/experiences/:slug/object/:key"
+                  element={
+                    <Suspense fallback={<div className="min-h-svh bg-ink" />}>
+                      <ObjectViewer />
+                    </Suspense>
+                  }
+                />
 
-              {/* Admin */}
-              <Route path="/admin" element={<RequireAdmin />}>
-                <Route element={<AdminLayout />}>
-                  <Route index element={<Navigate to="dashboard" replace />} />
-                  <Route path="dashboard" element={<Dashboard />} />
-                  <Route path="exhibitions" element={<AdminExhibitions />} />
-                  <Route
-                    path="exhibitions/:id"
-                    element={<ExhibitionWorkspace />}
-                  />
-                  <Route path="stories" element={<AdminStories />} />
-                  <Route path="stories/:id" element={<AdminStoryEditor />} />
-                  <Route path="wonders" element={<AdminWonders />} />
-                  <Route path="wonders/:id" element={<AdminWonderEditor />} />
-                  <Route
-                    path="events"
-                    element={<AdminContentLibrary kind="events" />}
-                  />
-                  <Route
-                    path="events/:id"
-                    element={<AdminContentLibrary kind="events" />}
-                  />
-                  <Route
-                    path="people"
-                    element={<AdminContentLibrary kind="people" />}
-                  />
-                  <Route
-                    path="people/:id"
-                    element={<AdminContentLibrary kind="people" />}
-                  />
-                  <Route
-                    path="places"
-                    element={<AdminContentLibrary kind="places" />}
-                  />
-                  <Route
-                    path="places/:id"
-                    element={<AdminContentLibrary kind="places" />}
-                  />
-
-                  <Route
-                    path="artifacts"
-                    element={<AdminContentLibrary kind="artifacts" />}
-                  />
-                  <Route
-                    path="artifacts/:id"
-                    element={<AdminContentLibrary kind="artifacts" />}
-                  />
-                  <Route path="settings" element={<AdminSettings />} />
-                  <Route element={<RequireSuperAdmin />}>
-                    <Route path="team" element={<Team />} />
-                  </Route>
+                {/* Authentication */}
+                <Route path="/auth" element={<AuthLayout />}>
+                  <Route path="signup" element={<SignUp />} />
+                  <Route path="verify" element={<Verify />} />
+                  <Route path="login" element={<SignIn />} />
+                  <Route path="forgot-password" element={<ForgotPassword />} />
+                  <Route path="reset-password" element={<ResetPassword />} />
                 </Route>
-              </Route>
-
-              {/* Immersive experience */}
-              <Route path="/experiences/:slug" element={<ExperienceDetail />} />
-              <Route
-                path="/experiences/:slug/object/:key"
-                element={
-                  <Suspense fallback={<div className="min-h-svh bg-ink" />}>
-                    <ObjectViewer />
-                  </Suspense>
-                }
-              />
-
-              {/* Authentication */}
-              <Route path="/auth" element={<AuthLayout />}>
-                <Route path="signup" element={<SignUp />} />
-                <Route path="verify" element={<Verify />} />
-                <Route path="login" element={<SignIn />} />
-                <Route path="forgot-password" element={<ForgotPassword />} />
-                <Route path="reset-password" element={<ResetPassword />} />
-              </Route>
-            </Routes>
-            <Analytics />
-          </Suspense>
+              </Routes>
+              <Analytics />
+            </Suspense>
+            {/* Outside the pages, so it keeps playing when the page changes */}
+            <AudioMiniPlayer />
+          </AudioGuideProvider>
         </DiscoveryProvider>
       </BookmarksProvider>
     </SplashProvider>

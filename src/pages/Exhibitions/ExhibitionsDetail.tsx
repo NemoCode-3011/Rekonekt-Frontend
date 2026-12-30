@@ -1,8 +1,9 @@
 import { useParams } from "react-router-dom";
 import ArrowLink from "../../components/ui/ArrowLink";
-import ExhibitionAudioGuide from "../../features/exhibitions/components/ExhibitionAudioGuide";
+import ChapterList from "../../features/exhibitions/components/ChapterList";
 import ExhibitionHero from "../../features/exhibitions/components/ExhibitionHero";
 import { useExhibitionDetail } from "../../features/exhibitions/hooks/useExhibitionDetail";
+import { useAudioGuide } from "../../features/exhibitions/audio/audio-guide-context";
 
 function LoadingState() {
   return (
@@ -34,6 +35,7 @@ function MessageState({ title, body }: { title: string; body: string }) {
 function ExhibitionDetail() {
   const { slug } = useParams<{ slug: string }>();
   const state = useExhibitionDetail(slug);
+  const { tour, player, listen } = useAudioGuide();
 
   if (state.status === "loading") return <LoadingState />;
 
@@ -56,17 +58,24 @@ function ExhibitionDetail() {
   }
 
   const { exhibition, sections } = state;
+  const thisTour = { slug: exhibition.slug, title: exhibition.title, sections };
+
+  // Only light up a chapter when the guide is playing this exhibition.
+  const playingHere = tour?.slug === exhibition.slug && player.status !== "idle";
 
   return (
     <div>
-      <ExhibitionHero exhibition={exhibition} chapterCount={sections.length} />
-      {sections.length > 0 && (
-        <ExhibitionAudioGuide
-          key={exhibition.slug}
-          slug={exhibition.slug}
-          sections={sections}
-        />
-      )}
+      <ExhibitionHero
+        exhibition={exhibition}
+        chapterCount={sections.length}
+        onListen={() => listen(thisTour, 0)}
+      />
+      <ChapterList
+        experienceSlug={exhibition.slug}
+        sections={sections}
+        activeSectionId={playingHere ? (player.activeSection?.id ?? null) : null}
+        onPlaySection={(index) => listen(thisTour, index)}
+      />
     </div>
   );
 }
