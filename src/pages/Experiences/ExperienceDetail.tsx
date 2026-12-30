@@ -21,11 +21,14 @@ import PageLoader from "../../components/ui/PageLoader";
 import PageError from "../../components/ui/PageError";
 import ChapterBackdrop from "../../features/experience/components/ChapterBackdrop";
 import { getApiErrorMessage } from "../../services/api/client";
+import { Headphones, Pause } from "lucide-react";
+import { useAudioGuide } from "../../features/exhibitions/audio/audio-guide-context";
 
 function ExperienceDetail() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const lenis = useLenis();
+  const { tour, player, listen } = useAudioGuide();
 
   const [experience, setExperience] = useState<Experience | null>(null);
   const [loading, setLoading] = useState(true);
@@ -115,6 +118,21 @@ function ExperienceDetail() {
     setSearchParams({ chapter: sections[index].slug }, { replace: true });
   };
 
+  // Is the audio guide on this very chapter right now?
+  const onThisChapter =
+    tour?.slug === experience.slug && player.activeSection?.id === section.id;
+  const chapterPlaying =
+    onThisChapter && (player.status === "playing" || player.status === "loading");
+
+  const toggleChapterAudio = () => {
+    if (chapterPlaying) return player.pause();
+    if (onThisChapter && player.status === "paused") return player.play();
+    listen(
+      { slug: experience.slug, title: experience.title, sections },
+      chapterIndex,
+    );
+  };
+
   const jumpToObject = (key: string) => {
     const target = document.getElementById(`examine-${key}`);
     if (!target) return;
@@ -195,17 +213,33 @@ function ExperienceDetail() {
                   {section.title}
                 </h1>
 
-                {objects.length > 0 && (
+                <div className="mt-8 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={() => jumpToObject(objects[0].key)}
-                    className="mt-8 inline-flex items-center gap-3 rounded-full border border-ivory/40 bg-ink/30 py-3 pl-4 pr-6 font-sans text-body-s backdrop-blur-sm transition-colors hover:border-sand hover:bg-ink/50 motion-safe:animate-beacon-ring"
+                    onClick={toggleChapterAudio}
+                    aria-pressed={chapterPlaying}
+                    className="inline-flex items-center gap-3 rounded-full border border-ivory/40 bg-ink/30 py-3 pl-4 pr-6 font-sans text-body-s backdrop-blur-sm transition-colors hover:border-sand hover:bg-ink/50"
                   >
-                    <UrnMark className="size-6 text-sand" />
-                    Examine a 3D object from this chapter
-                    <span aria-hidden>↓</span>
+                    {chapterPlaying ? (
+                      <Pause size={18} className="text-sand" aria-hidden />
+                    ) : (
+                      <Headphones size={18} strokeWidth={1.7} className="text-sand" aria-hidden />
+                    )}
+                    {chapterPlaying ? "Pause this chapter" : "Listen to this chapter"}
                   </button>
-                )}
+
+                  {objects.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => jumpToObject(objects[0].key)}
+                      className="inline-flex items-center gap-3 rounded-full border border-ivory/40 bg-ink/30 py-3 pl-4 pr-6 font-sans text-body-s backdrop-blur-sm transition-colors hover:border-sand hover:bg-ink/50 motion-safe:animate-beacon-ring"
+                    >
+                      <UrnMark className="size-6 text-sand" />
+                      Examine a 3D object from this chapter
+                      <span aria-hidden>↓</span>
+                    </button>
+                  )}
+                </div>
 
                 <div className="mt-12 flex items-center gap-3">
                   {sections.map((chapter, index) => (

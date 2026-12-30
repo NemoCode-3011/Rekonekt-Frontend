@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/auth-context";
 import { registerUserDataCache } from "../auth/userDataCache";
 import SignInPrompt from "../auth/components/SignInPrompt";
 import { formatLongDate } from "../../lib/dates";
 import { createNote, deleteNote, getNotes, updateNote, type Note } from "./api";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
+import { AudioGuideContext } from "../exhibitions/audio/audio-guide-context";
 // Today as YYYY-MM-DD in the visitor's own timezone.
 function today() {
   const now = new Date();
@@ -149,6 +150,10 @@ export default function NotesWidget() {
 
   const ready = status === "ready" && loadedFor === userId;
 
+  // Sit above the audio guide bar while it's showing, instead of under it.
+  const audio = useContext(AudioGuideContext);
+  const audioBarShowing = !!audio?.tour && audio.player.status !== "idle";
+
   return (
     <>
       <button
@@ -158,7 +163,7 @@ export default function NotesWidget() {
         aria-label="Open notes"
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-heritage-green text-ivory shadow-lg ring-1 ring-ivory/30 transition-colors hover:bg-deep-forest"
+        className={`fixed ${audioBarShowing ? "bottom-28" : "bottom-5"} right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-heritage-green text-ivory shadow-lg ring-1 ring-ivory/30 transition-[colors,bottom] hover:bg-deep-forest`}
       >
         <svg
           width="22"
