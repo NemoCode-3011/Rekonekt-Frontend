@@ -20,7 +20,6 @@ type PersonState =
   | { status: "not-found" }
   | { status: "error"; message: string };
 
-// "1933–1999", "Born 1933", "Died 1999", or nothing if no dates are known.
 function lifeSpan(person: ExperiencePerson) {
   const born = person.birth_date ? formatYear(person.birth_date) : null;
   const died = person.death_date ? formatYear(person.death_date) : null;
@@ -31,7 +30,6 @@ function lifeSpan(person: ExperiencePerson) {
   return null;
 }
 
-// Letters shown when a person has no portrait yet ("Oba Eweka I" -> "EI").
 const TITLES = ["Oba", "Chief", "Prince", "Queen", "Mother", "Dr", "Sir"];
 
 function initials(name: string) {
@@ -55,7 +53,6 @@ function PersonStory({ person }: { person: ExperiencePerson }) {
   const image = media.find((item) => item.media_type === "image");
   const years = lifeSpan(person);
 
-  // Put the person's name in the browser tab.
   useEffect(() => {
     const previous = document.title;
     document.title = `${person.name} — REKÒ`;
@@ -75,7 +72,6 @@ function PersonStory({ person }: { person: ExperiencePerson }) {
         </Link>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
-          {/* Portrait */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             {image ? (
               <figure>
@@ -101,7 +97,6 @@ function PersonStory({ person }: { person: ExperiencePerson }) {
             )}
           </aside>
 
-          {/* Story */}
           <div>
             {years && (
               <p className="font-display text-heading-s text-ochre">{years}</p>
@@ -129,7 +124,6 @@ function PersonStory({ person }: { person: ExperiencePerson }) {
           </div>
         </div>
 
-        {/* Sources */}
         <section className="mt-16 border-t border-line pt-12 md:mt-24">
           <h2 className="text-heading-m">Sources</h2>
 
@@ -189,7 +183,6 @@ export default function PersonPage() {
     };
   }, [slug]);
 
-  // Until the answer for THIS person arrives, we are still loading.
   const state: PersonState =
     loaded?.slug === slug ? loaded.state : { status: "loading" };
 

@@ -34,7 +34,6 @@ function WonderStory({ wonder }: { wonder: Wonder }) {
     ? wonder.video_embed_url
     : null;
 
-  // Only normal web links are shown. Anything else is left out.
   const links = wonder.references.flatMap((reference) => {
     const href = safeHttpUrl(reference.url);
     return href ? [{ ...reference, href, host: hostOf(href) }] : [];
@@ -42,7 +41,6 @@ function WonderStory({ wonder }: { wonder: Wonder }) {
 
   const hasStory = Boolean(wonder.content?.trim());
 
-  // Put the wonder's name in the browser tab.
   useEffect(() => {
     const previous = document.title;
     document.title = `${wonder.title} — REKÒ`;
@@ -53,7 +51,6 @@ function WonderStory({ wonder }: { wonder: Wonder }) {
 
   return (
     <article className="bg-ivory text-ink">
-      {/* Opening */}
       <header className="relative isolate overflow-hidden bg-deep-forest text-ivory">
         <WonderCover
           url={wonder.cover_image_url}
@@ -96,7 +93,6 @@ function WonderStory({ wonder }: { wonder: Wonder }) {
 
       <div className="container py-14 md:py-20">
         <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:gap-20">
-          {/* The story */}
           <div className="max-w-reading">
             {wonder.summary && (
               <p className="font-display text-heading-s leading-snug">
@@ -186,7 +182,6 @@ function WonderStory({ wonder }: { wonder: Wonder }) {
             )}
           </div>
 
-          {/* At a glance */}
           <aside className="lg:sticky lg:top-8 lg:self-start">
             <div className="border-t-2 border-ochre bg-sand/30 p-6">
               <h2 className="text-label font-medium uppercase tracking-[0.2em] text-ochre-deep">
@@ -278,7 +273,6 @@ export default function WonderDetail() {
     };
   }, [slug]);
 
-  // Until the answer for THIS wonder arrives, we are still loading.
   const state: WonderState =
     loaded?.slug === slug ? loaded.state : { status: "loading" };
 

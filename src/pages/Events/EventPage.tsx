@@ -103,7 +103,6 @@ function EventStory({ event }: { event: ExperienceEvent }) {
     (item) => item.media_type === "document" || item.media_type === "audio",
   );
 
-  // Put the event's name in the browser tab.
   useEffect(() => {
     const previous = document.title;
     document.title = `${event.title} — REKÒ`;
@@ -114,7 +113,6 @@ function EventStory({ event }: { event: ExperienceEvent }) {
 
   return (
     <article className="bg-ivory text-ink">
-      {/* Opening */}
       <header className="relative isolate overflow-hidden bg-deep-forest text-ivory">
         <WonderCover
           url={event.image_url}
@@ -154,7 +152,6 @@ function EventStory({ event }: { event: ExperienceEvent }) {
 
       <div className="container py-14 md:py-20">
         <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:gap-20">
-          {/* The story */}
           <div className="max-w-reading">
             {hasStory ? (
               <RichText
@@ -233,7 +230,6 @@ function EventStory({ event }: { event: ExperienceEvent }) {
             )}
           </div>
 
-          {/* At a glance */}
           {(label || places.length > 0 || people.length > 0) && (
             <aside className="lg:sticky lg:top-8 lg:self-start">
               <div className="border-t-2 border-ochre bg-sand/30 p-6">
@@ -338,7 +334,6 @@ export default function EventPage() {
     };
   }, [eventId, validId]);
 
-  // Until the answer for THIS event arrives, we are still loading.
   const state: EventState = !validId
     ? { status: "not-found" }
     : loaded?.id === eventId

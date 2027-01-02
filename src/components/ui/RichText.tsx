@@ -6,7 +6,6 @@ interface RichTextProps {
   className?: string;
 }
 
-// Shows story content. Works for old plain-text stories and new rich ones.
 export default function RichText({ html, className = "" }: RichTextProps) {
   const clean = useMemo(() => sanitizeStoryHtml(html), [html]);
   return (

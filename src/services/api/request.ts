@@ -1,6 +1,5 @@
 import { http } from "./client";
 
-// Every backend reply looks like { message, data }. This returns just `data`.
 export async function getData<T>(
   path: string,
   params?: Record<string, string>,
