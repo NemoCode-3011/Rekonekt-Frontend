@@ -62,8 +62,8 @@ const CASES: {
   model?: string;
   turn?: number;
 }[] = [
-  { x: -3.9, z: -3.2, sprite: 1, model: "/models/ife.glb" },
-  { x: 3.4, z: -3.8, sprite: 4, model: "/models/sokoto.glb" },
+  { x: -3.9, z: -3.2, sprite: 1, model: "/models/ife.opt.glb" },
+  { x: 3.4, z: -3.8, sprite: 4, model: "/models/sokoto.opt.glb" },
 ];
 
 const ORISHA = [

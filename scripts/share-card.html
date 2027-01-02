@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- The picture shown when a REKÒ link is shared. Open with Chrome's
+     screenshot command (see the README) to turn it into public/share-card.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=block" rel="stylesheet" />
+<style>
+  html, body { margin: 0; }
+  body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #163F32;
+    color: #F5F0E6;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-family: "Instrument Sans", "DM Sans", sans-serif;
+  }
+  /* WhatsApp sometimes crops the card to a square, so everything that
+     matters sits inside the middle 630px. */
+  .card { width: 600px; }
+  .label {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #D4955F;
+  }
+  .name {
+    margin: 18px 0 6px;
+    font-family: "Newsreader", "Crimson Text", serif;
+    font-weight: 500;
+    font-size: 196px;
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+  }
+  .rule { width: 72px; height: 2px; margin: 26px auto; background: #A66A3F; }
+  .line {
+    font-family: "Newsreader", "Crimson Text", serif;
+    font-size: 36px;
+    color: rgba(245, 240, 230, 0.82);
+  }
+  .site {
+    position: absolute;
+    bottom: 34px;
+    left: 0;
+    right: 0;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: rgba(216, 199, 169, 0.75);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="label">A digital museum of Nigerian history</div>
+    <div class="name">REKÒ</div>
+    <div class="rule"></div>
+    <div class="line">Know your roots. Own your future.</div>
+  </div>
+  <div class="site">reko-tan.vercel.app</div>
+</body>
+</html>

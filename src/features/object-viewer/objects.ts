@@ -69,7 +69,7 @@ export const objects: ObjectConfig[] = [
     teaser:
       "On an ancestral altar in Benin, a cast brass head stood for a queen mother. Come closer and look at what it tells us.",
 
-    modelUrl: "/models/bronze-head.glb",
+    modelUrl: "/models/bronze-head.opt.glb",
 
     credit: {
       model:
