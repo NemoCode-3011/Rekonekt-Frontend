@@ -34,7 +34,7 @@ export interface PreviewTags {
 
 const FALLBACK: Omit<PreviewTags, "url"> = {
   title: "REKÒ — Know Your Roots. Own Your Future.",
-  description: "Exploring Nigeria's history, culture, and the stories shaping its present.",
+  description: "Explore Nigeria's history through free exhibitions, stories, 3D objects and audio guides.",
   image: `${SITE_URL}/share-card.png`,
 };
 
