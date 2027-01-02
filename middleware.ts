@@ -1,5 +1,5 @@
 import { next } from "@vercel/functions";
-import { isPreviewBot, previewPage, previewTags, SITE_URL, type PreviewExperience } from "./src/lib/linkPreview";
+import { isPreviewBot, previewPage, previewTags, SITE_URL, type PreviewExperience } from "./src/lib/linkPreview.js";
 
 // Only exhibition and chapter links get their own preview card.
 export const config = {
