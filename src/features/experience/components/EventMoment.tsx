@@ -1,6 +1,7 @@
 import type { ExperienceEvent } from "../types";
 import ImageReveal from "./ImageReveal";
 import RichText from "../../../components/ui/RichText";
+import { imageCredit } from "../../../lib/text";
 
 interface EventMomentProps {
   event: ExperienceEvent;
@@ -14,6 +15,7 @@ function anchorLabel(event: ExperienceEvent) {
 
 function EventMoment({ event }: EventMomentProps) {
   const label = anchorLabel(event);
+  const credit = imageCredit(event.image_credit, event.image_license);
 
   return (
     <article className="border-t border-line py-14 md:py-20">
@@ -39,6 +41,11 @@ function EventMoment({ event }: EventMomentProps) {
           {event.image_url && (
             <figure className="mt-10 max-w-3xl">
               <ImageReveal src={event.image_url} alt={event.title} />
+              {credit && (
+                <figcaption className="mt-2 font-sans text-label text-muted">
+                  Image: {credit}
+                </figcaption>
+              )}
             </figure>
           )}
         </div>

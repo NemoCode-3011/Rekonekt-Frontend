@@ -163,6 +163,8 @@ export async function createExhibitionFromForm(values: Values) {
         description: values.description,
         startDate: values.startDate,
         coverImageUrl: values.coverImageUrl,
+        coverImageCredit: values.coverImageCredit,
+        coverImageLicense: values.coverImageLicense,
       }),
     ),
   );
@@ -176,8 +178,23 @@ export function updateExhibition(id: number, values: Values) {
       subtitle: "subtitle",
       description: "description",
       coverImageUrl: "coverImageUrl",
+      coverImageCredit: "coverImageCredit",
+      coverImageLicense: "coverImageLicense",
     }),
   });
+}
+
+// One thing to fix before visitors see an exhibition (see PublishChecks).
+export interface PublishCheck {
+  chapter_order: number | null;
+  chapter_title: string | null;
+  kind: string;
+  item_title: string;
+  problem: string;
+}
+
+export function getPublishChecks(exhibitionId: number) {
+  return get<PublishCheck[]>(`/exhibitions/admin/${exhibitionId}/checks`);
 }
 
 export function publishExhibition(id: number) {
@@ -202,6 +219,8 @@ export function addChapter(
         title: values.title.trim(),
         introduction: values.introduction,
         heroImageUrl: values.heroImageUrl,
+        heroImageCredit: values.heroImageCredit,
+        heroImageLicense: values.heroImageLicense,
       }),
     }),
   );
@@ -213,6 +232,8 @@ export function updateChapter(id: number, values: Values) {
     ...optionalChanges(values, {
       introduction: "introduction",
       heroImageUrl: "heroImageUrl",
+      heroImageCredit: "heroImageCredit",
+      heroImageLicense: "heroImageLicense",
     }),
   });
 }
@@ -230,6 +251,8 @@ export function addEvent(sectionId: number, values: Values) {
         eventDate: values.eventDate,
         dateDisplay: values.dateDisplay,
         imageUrl: values.imageUrl,
+        imageCredit: values.imageCredit,
+        imageLicense: values.imageLicense,
       }),
     }),
   );
@@ -264,6 +287,8 @@ export function addPerson(sectionId: number, values: Values) {
         description: values.description,
         birthDate: values.birthDate,
         deathDate: values.deathDate,
+        birthDisplay: values.birthDisplay,
+        deathDisplay: values.deathDisplay,
       }),
     );
 

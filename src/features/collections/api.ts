@@ -1,5 +1,5 @@
 import { http } from "../../services/api/client";
-import { formatYear } from "../../lib/dates";
+import { formatYear, lifeSpan } from "../../lib/dates";
 import {
   getArtifactMedia,
   getPersonMedia,
@@ -68,16 +68,6 @@ function yearOf(date: string | null) {
   return date ? String(formatYear(date)) : null;
 }
 
-function lifeSpan(birth: string | null, death: string | null) {
-  const from = yearOf(birth);
-  const to = yearOf(death);
-
-  if (from && to) return `${from} – ${to}`;
-  if (from) return `Born ${from}`;
-  if (to) return `Died ${to}`;
-  return null;
-}
-
 function formatCoordinates(latitude: string | null, longitude: string | null) {
   if (latitude === null || longitude === null) return null;
 
@@ -105,7 +95,7 @@ const loaders: Record<CollectionKind, () => Promise<CollectionItem[]>> = {
           id: person.id,
           title: person.name,
           ref: { kind: "person", slug: person.slug },
-          meta: lifeSpan(person.birth_date, person.death_date),
+          meta: lifeSpan(person),
           description: person.description,
           image: image?.file_url ?? null,
           credit: image?.source_credit ?? null,

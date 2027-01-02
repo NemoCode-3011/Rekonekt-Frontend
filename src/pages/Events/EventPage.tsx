@@ -20,6 +20,7 @@ import {
 import WonderCover from "../../features/wonders/WonderCover";
 import { formatYear } from "../../lib/dates";
 import { isYouTubeEmbedUrl } from "../../lib/youtube";
+import { imageCredit } from "../../lib/text";
 import { ApiError, getApiErrorMessage } from "../../services/api/client";
 
 type EventState =
@@ -146,6 +147,11 @@ function EventStory({ event }: { event: ExperienceEvent }) {
             <h1 className="mt-4 font-display text-display-m leading-[0.98]">
               {event.title}
             </h1>
+            {event.image_url && imageCredit(event.image_credit, event.image_license) && (
+              <p className="mt-6 text-label text-ivory/70">
+                Image: {imageCredit(event.image_credit, event.image_license)}
+              </p>
+            )}
           </div>
         </div>
       </header>

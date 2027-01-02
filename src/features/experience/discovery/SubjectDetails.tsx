@@ -1,4 +1,5 @@
-import { formatYear } from "../../../lib/dates";
+import { lifeSpan } from "../../../lib/dates";
+import { imageCredit } from "../../../lib/text";
 import { toParagraphs } from "../../../lib/text";
 import SourceList from "../components/SourceList";
 import type {
@@ -24,17 +25,6 @@ import SaveButton from "../../bookmarks/components/SaveButton";
 import RichText from "../../../components/ui/RichText";
 import { Link } from "react-router-dom";
 import AdaptiveImage from "../../../components/ui/AdaptiveImage";
-
-// "1933–1999", "Born 1933", "Died 1999", or nothing if no dates are known.
-function lifeSpan(person: ExperiencePerson) {
-  const born = person.birth_date ? formatYear(person.birth_date) : null;
-  const died = person.death_date ? formatYear(person.death_date) : null;
-
-  if (born && died) return `${born}–${died}`;
-  if (born) return `Born ${born}`;
-  if (died) return `Died ${died}`;
-  return null;
-}
 
 // ---------- Small pieces shared by every kind of subject ----------
 
@@ -212,7 +202,14 @@ function EventDetails({
       <h2 className="mt-3 text-heading-l leading-[1.05]">{event.title}</h2>
 
       {event.image_url && (
-        <img src={event.image_url} alt={event.title} className="mt-8 w-full" />
+        <figure className="mt-8">
+          <img src={event.image_url} alt={event.title} className="w-full" />
+          {imageCredit(event.image_credit, event.image_license) && (
+            <figcaption className="mt-2 font-sans text-label text-muted">
+              Image: {imageCredit(event.image_credit, event.image_license)}
+            </figcaption>
+          )}
+        </figure>
       )}
 
       <RichText

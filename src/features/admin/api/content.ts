@@ -52,6 +52,8 @@ export function createAdminEvent(values: Values) {
         eventDate: values.eventDate,
         dateDisplay: values.dateDisplay,
         imageUrl: values.imageUrl,
+        imageCredit: values.imageCredit,
+        imageLicense: values.imageLicense,
       }),
     ),
   );
@@ -64,6 +66,8 @@ export function updateAdminEvent(id: number, values: Values) {
     eventDate: orNull(values.eventDate),
     dateDisplay: orNull(values.dateDisplay),
     imageUrl: orNull(values.imageUrl),
+    imageCredit: orNull(values.imageCredit),
+    imageLicense: orNull(values.imageLicense),
   });
 }
 
@@ -81,6 +85,8 @@ export function createAdminPerson(values: Values) {
         description: values.description,
         birthDate: values.birthDate,
         deathDate: values.deathDate,
+        birthDisplay: values.birthDisplay,
+        deathDisplay: values.deathDisplay,
       }),
     ).then(async (person) => {
       const imageAttachmentError = await attachImageAndReport(
@@ -101,6 +107,8 @@ export function updateAdminPerson(id: number, values: Values) {
     description: orNull(values.description),
     birthDate: orNull(values.birthDate),
     deathDate: orNull(values.deathDate),
+    birthDisplay: orNull(values.birthDisplay),
+    deathDisplay: orNull(values.deathDisplay),
   });
 }
 

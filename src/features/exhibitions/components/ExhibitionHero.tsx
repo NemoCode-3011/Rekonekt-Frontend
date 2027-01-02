@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Headphones } from "lucide-react";
+import { imageCredit } from "../../../lib/text";
 import { formatYearRange } from "../../../lib/dates";
 import type { Exhibition } from "../types/exhibitions";
 
@@ -47,11 +48,19 @@ function CoverImage({ exhibition }: { exhibition: Exhibition }) {
 function ExhibitionHero({ exhibition, chapterCount, onListen }: ExhibitionHeroProps) {
   const years = formatYearRange(exhibition.start_date, exhibition.end_date);
   const paragraphs = exhibition.description?.split(/\n+/).filter(Boolean) ?? [];
+  const credit = exhibition.cover_image_url
+    ? imageCredit(exhibition.cover_image_credit, exhibition.cover_image_license)
+    : null;
 
   return (
     <section className="container grid gap-10 py-10 md:grid-cols-12 md:gap-12 md:py-16 lg:gap-16">
       <div className="relative order-first aspect-4/3 overflow-hidden bg-deep-forest md:order-last md:col-span-7 md:aspect-auto md:min-h-136">
         <CoverImage exhibition={exhibition} />
+        {credit && (
+          <p className="absolute bottom-0 right-0 max-w-full bg-ink/60 px-3 py-1.5 font-sans text-label text-ivory/85">
+            Image: {credit}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col justify-end md:col-span-5">

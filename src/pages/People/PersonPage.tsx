@@ -8,7 +8,7 @@ import {
   usePersonMedia,
   usePersonSources,
 } from "../../features/experience/useConnections";
-import { formatYear } from "../../lib/dates";
+import { lifeSpan } from "../../lib/dates";
 import { toParagraphs } from "../../lib/text";
 import { ApiError, getApiErrorMessage } from "../../services/api/client";
 import { getData } from "../../services/api/request";
@@ -20,15 +20,6 @@ type PersonState =
   | { status: "not-found" }
   | { status: "error"; message: string };
 
-function lifeSpan(person: ExperiencePerson) {
-  const born = person.birth_date ? formatYear(person.birth_date) : null;
-  const died = person.death_date ? formatYear(person.death_date) : null;
-
-  if (born && died) return `${born}–${died}`;
-  if (born) return `Born ${born}`;
-  if (died) return `Died ${died}`;
-  return null;
-}
 
 const TITLES = ["Oba", "Chief", "Prince", "Queen", "Mother", "Dr", "Sir"];
 

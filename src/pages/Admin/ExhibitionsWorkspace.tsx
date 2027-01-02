@@ -21,6 +21,8 @@ import {
   getChapterContent,
   linkExisting,
   publishExhibition,
+  getPublishChecks,
+  type PublishCheck,
   setPublished,
   updateChapter,
   updateExhibition,
@@ -37,6 +39,8 @@ import type {
 import { useAuth } from "../../features/auth/auth-context";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import { AdminPicturesToggle } from "../../features/admin/components/AdminPictures";
+import { imageCreditFields, lifeTextFields } from "../../features/admin/imageCreditFields";
+import PublishChecks from "../../features/admin/components/PublishChecks";
 
 // ---------- The fields each form asks for ----------
 
@@ -73,6 +77,7 @@ const eventFields: FormField[] = [
   },
   { name: "description", label: "Description", kind: "textarea" },
   { name: "imageUrl", label: "Image", kind: "image" },
+  ...imageCreditFields("image"),
 ];
 
 const personFields: FormField[] = [
@@ -80,6 +85,7 @@ const personFields: FormField[] = [
   { name: "description", label: "Description", kind: "textarea" },
   { name: "birthDate", label: "Born", kind: "date" },
   { name: "deathDate", label: "Died", kind: "date" },
+  ...lifeTextFields(),
   ...imageFields,
 ];
 
@@ -370,6 +376,10 @@ function ChapterPanel({
                 initial: section.hero_image_url ?? "",
                 hint: "The big picture at the top of this chapter in the experience.",
               },
+              ...imageCreditFields("heroImage", {
+                credit: section.hero_image_credit,
+                license: section.hero_image_license,
+              }),
             ]}
             onSubmit={async (values) => {
               await updateChapter(section.id, values);
@@ -688,6 +698,9 @@ export default function ExhibitionWorkspace() {
   const [addingChapter, setAddingChapter] = useState(false);
   const [confirmingUnpublish, setConfirmingUnpublish] = useState(false);
   const [unpublishing, setUnpublishing] = useState(false);
+  const [checks, setChecks] = useState<PublishCheck[] | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
 
   async function unpublish() {
     if (!exhibition) return;
@@ -713,6 +726,62 @@ export default function ExhibitionWorkspace() {
       all.exhibitions.find((item) => item.id === exhibitionId) ?? null,
     );
   }, [exhibitionId]);
+
+  // Runs the credit and source checks; returns them too, for the publish button.
+  const runChecks = useCallback(async () => {
+    setChecking(true);
+    try {
+      const found = await getPublishChecks(exhibitionId);
+      setChecks(found);
+      return found;
+    } catch {
+      setChecks(null);
+      return null;
+    } finally {
+      setChecking(false);
+    }
+  }, [exhibitionId]);
+
+  // First check when the page opens.
+  useEffect(() => {
+    let cancelled = false;
+    getPublishChecks(exhibitionId)
+      .then((found) => {
+        if (!cancelled) setChecks(found);
+      })
+      .catch(() => {
+        if (!cancelled) setChecks(null);
+      })
+      .finally(() => {
+        if (!cancelled) setChecking(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [exhibitionId]);
+
+  async function publish() {
+    if (!exhibition) return;
+    try {
+      await publishExhibition(exhibition.id);
+      await loadExhibition();
+      showToast("Exhibition published.");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Couldn't publish.",
+        "error",
+      );
+    } finally {
+      setConfirmingPublish(false);
+    }
+  }
+
+  // Look again first, so the warning matches what's saved right now.
+  async function askToPublish() {
+    const found = await runChecks();
+    if (found && found.length > 0) setConfirmingPublish(true);
+    else await publish();
+  }
 
   const loadSections = useCallback(async () => {
     const list = await getAdminSections(exhibitionId);
@@ -825,26 +894,26 @@ export default function ExhibitionWorkspace() {
                 )}
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await publishExhibition(exhibition.id);
-                    await loadExhibition();
-                    showToast("Exhibition published.");
-                  } catch (error) {
-                    showToast(
-                      error instanceof Error
-                        ? error.message
-                        : "Couldn't publish.",
-                      "error",
-                    );
-                  }
-                }}
-                className="h-11 bg-heritage-green px-6 font-sans text-body-s font-medium text-ivory transition-colors hover:bg-deep-forest"
-              >
-                Publish exhibition
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={askToPublish}
+                  disabled={checking}
+                  className="h-11 bg-heritage-green px-6 font-sans text-body-s font-medium text-ivory transition-colors hover:bg-deep-forest disabled:opacity-60"
+                >
+                  Publish exhibition
+                </button>
+                {confirmingPublish && checks && (
+                  <ConfirmDialog
+                    title="Publish with things still to check?"
+                    message={`${checks.length} ${checks.length === 1 ? "thing still needs" : "things still need"} attention: missing credits, licenses or sources. They're listed on this page. You can publish now and fix them later.`}
+                    confirmLabel="Publish anyway"
+                    cancelLabel="Fix them first"
+                    onConfirm={publish}
+                    onCancel={() => setConfirmingPublish(false)}
+                  />
+                )}
+              </>
             )
           }
         />
@@ -854,6 +923,10 @@ export default function ExhibitionWorkspace() {
         Visitors only see items that are published, inside a published
         exhibition.
       </p>
+
+      <div className="mt-6 max-w-3xl">
+        <PublishChecks checks={checks} checking={checking} onRecheck={runChecks} />
+      </div>
 
       {/* Exhibition details */}
       <div className="mt-6">
@@ -895,6 +968,10 @@ export default function ExhibitionWorkspace() {
                   kind: "image",
                   initial: exhibition.cover_image_url ?? "",
                 },
+                ...imageCreditFields("coverImage", {
+                  credit: exhibition.cover_image_credit,
+                  license: exhibition.cover_image_license,
+                }),
               ]}
               onSubmit={async (values) => {
                 await updateExhibition(exhibition.id, values);
@@ -969,6 +1046,7 @@ export default function ExhibitionWorkspace() {
                 kind: "image",
                 hint: "Optional. You can add it later.",
               },
+              ...imageCreditFields("heroImage"),
             ]}
             onSubmit={async (values) => {
               await addChapter(exhibition.id, sections.length + 1, values);

@@ -14,6 +14,8 @@ export interface DashboardExhibition extends DashboardBaseRecord {
   start_date: string | null;
   end_date: string | null;
   cover_image_url: string | null;
+  cover_image_credit?: string | null;
+  cover_image_license?: string | null;
   kind: "Exhibition";
 }
 
@@ -43,6 +45,8 @@ export interface DashboardEvent extends DashboardBaseRecord {
   event_date: string | null;
   date_display: string | null;
   image_url: string | null;
+  image_credit?: string | null;
+  image_license?: string | null;
   kind: "Event";
 }
 
@@ -52,6 +56,8 @@ export interface DashboardPerson extends DashboardBaseRecord {
   description: string | null;
   birth_date: string | null;
   death_date: string | null;
+  birth_display?: string | null;
+  death_display?: string | null;
   kind: "Person";
 }
 
@@ -100,6 +106,8 @@ export interface DashboardSection {
   introduction: string | null;
   section_order: number;
   hero_image_url: string | null;
+  hero_image_credit?: string | null;
+  hero_image_license?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -4,6 +4,7 @@ import AdminPageHeader from "../../features/admin/components/AdminPageHeader";
 import InlineForm from "../../features/admin/components/InlineForm";
 import { getAdminExhibitions } from "../../features/admin/api/dashboard";
 import { createExhibitionFromForm } from "../../features/admin/api/workspace";
+import { imageCreditFields } from "../../features/admin/imageCreditFields";
 import type { DashboardExhibitionResponseItem } from "../../features/admin/types/dashboard";
 import PageLoader from "../../components/ui/PageLoader";
 import PageError from "../../components/ui/PageError";
@@ -87,6 +88,7 @@ export default function Exhibitions() {
                 kind: "image",
                 hint: "Optional. You can add it later.",
               },
+              ...imageCreditFields("coverImage"),
             ]}
             onSubmit={async (values) => {
               const created = await createExhibitionFromForm(values);

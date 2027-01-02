@@ -6,6 +6,8 @@ export interface ExperienceSection {
   introduction: string;
   section_order: number;
   hero_image_url: string | null;
+  hero_image_credit?: string | null;
+  hero_image_license?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -34,6 +36,8 @@ export interface ExperienceEvent {
   event_date: string | null;
   date_display: string | null;
   image_url: string | null;
+  image_credit?: string | null;
+  image_license?: string | null;
 }
 
 // Mirrors the `artifacts` table. Returned by GET /artifacts/sections/:sectionId.
@@ -88,6 +92,8 @@ export interface ExperiencePerson {
   description: string | null;
   birth_date: string | null;
   death_date: string | null;
+  birth_display?: string | null;
+  death_display?: string | null;
 }
 
 // Mirrors the `places` table. Postgres DECIMAL values arrive as text.

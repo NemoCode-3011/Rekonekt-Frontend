@@ -23,6 +23,7 @@ import ChapterBackdrop from "../../features/experience/components/ChapterBackdro
 import { getApiErrorMessage } from "../../services/api/client";
 import { Headphones, Pause } from "lucide-react";
 import { useAudioGuide } from "../../features/exhibitions/audio/audio-guide-context";
+import { imageCredit } from "../../lib/text";
 
 function ExperienceDetail() {
   const { slug } = useParams<{ slug: string }>();
@@ -123,6 +124,10 @@ function ExperienceDetail() {
     tour?.slug === experience.slug && player.activeSection?.id === section.id;
   const chapterPlaying =
     onThisChapter && (player.status === "playing" || player.status === "loading");
+
+  const heroCredit = section.hero_image_url
+    ? imageCredit(section.hero_image_credit, section.hero_image_license)
+    : null;
 
   const toggleChapterAudio = () => {
     if (chapterPlaying) return player.pause();
@@ -240,6 +245,12 @@ function ExperienceDetail() {
                     </button>
                   )}
                 </div>
+
+                {heroCredit && (
+                  <p className="mt-6 font-sans text-label text-ivory/60">
+                    Image: {heroCredit}
+                  </p>
+                )}
 
                 <div className="mt-12 flex items-center gap-3">
                   {sections.map((chapter, index) => (

@@ -43,6 +43,22 @@ describe("emptying a field in an edit form clears it", () => {
     });
   });
 
+  it("sends image credits the form has, and clears blank ones", async () => {
+    await updateChapter(9, {
+      title: "Chapter",
+      heroImageUrl: "https://cdn.example/hero.jpg",
+      heroImageCredit: "National Archives",
+      heroImageLicense: "",
+    });
+
+    expect(httpMock.patch).toHaveBeenCalledWith("/sections/9", {
+      title: "Chapter",
+      heroImageUrl: "https://cdn.example/hero.jpg",
+      heroImageCredit: "National Archives",
+      heroImageLicense: null,
+    });
+  });
+
   it("leaves out story fields the form doesn't have, so they aren't wiped", async () => {
     await updateAdminStory(3, {
       title: "Story",

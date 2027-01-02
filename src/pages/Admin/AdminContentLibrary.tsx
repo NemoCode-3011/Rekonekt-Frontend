@@ -42,6 +42,7 @@ import AdminPictures from "../../features/admin/components/AdminPictures";
 import AdminSources from "../../features/admin/components/AdminSources";
 import { PLACE_CATEGORIES, PLACE_REGIONS } from "../../features/places/types";
 import { matchesSearch } from "../../lib/searchText";
+import { imageCreditFields, lifeTextFields } from "../../features/admin/imageCreditFields";
 
 const PAGE_SIZE = 50;
 
@@ -127,6 +128,10 @@ function fieldsFor(
         kind: "image",
         initial: event?.image_url ?? "",
       },
+      ...imageCreditFields("image", {
+        credit: event?.image_credit,
+        license: event?.image_license,
+      }),
     ];
   }
 
@@ -152,6 +157,10 @@ function fieldsFor(
         kind: "date",
         initial: dateValue(person?.death_date ?? null),
       },
+      ...lifeTextFields({
+        birth: person?.birth_display,
+        death: person?.death_display,
+      }),
       ...(person ? [] : imageFields),
     ];
   }
@@ -301,8 +310,10 @@ function metaOf(kind: AdminContentKind, record: AdminContentRecord) {
   }
   const person = record as DashboardPerson;
   return [
-    person.birth_date && `Born ${dateValue(person.birth_date)}`,
-    person.death_date && `Died ${dateValue(person.death_date)}`,
+    (person.birth_display || person.birth_date) &&
+      `Born ${person.birth_display || dateValue(person.birth_date)}`,
+    (person.death_display || person.death_date) &&
+      `Died ${person.death_display || dateValue(person.death_date)}`,
   ]
     .filter(Boolean)
     .join(" · ");
