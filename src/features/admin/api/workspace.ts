@@ -238,6 +238,11 @@ export function updateChapter(id: number, values: Values) {
   });
 }
 
+// Swaps a chapter with the one before it ("up") or after it ("down").
+export function moveChapter(id: number, direction: "up" | "down") {
+  return http.patch(`/sections/${id}/move`, { direction });
+}
+
 // ---------- Content inside a chapter (each one is connected for you) ----------
 
 export function addEvent(sectionId: number, values: Values) {

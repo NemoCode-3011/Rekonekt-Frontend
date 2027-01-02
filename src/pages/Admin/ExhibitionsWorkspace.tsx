@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 import AdminPageHeader from "../../features/admin/components/AdminPageHeader";
 import InlineForm, {
@@ -22,6 +23,7 @@ import {
   linkExisting,
   publishExhibition,
   getPublishChecks,
+  moveChapter,
   type PublishCheck,
   setPublished,
   updateChapter,
@@ -788,6 +790,23 @@ export default function ExhibitionWorkspace() {
     setSections([...list].sort((a, b) => a.section_order - b.section_order));
   }, [exhibitionId]);
 
+  const [moving, setMoving] = useState(false);
+
+  async function move(sectionId: number, direction: "up" | "down") {
+    setMoving(true);
+    try {
+      await moveChapter(sectionId, direction);
+      await loadSections();
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Couldn't move the chapter.",
+        "error",
+      );
+    } finally {
+      setMoving(false);
+    }
+  }
+
   const loadLibrary = useCallback(async () => {
     const [p, pl] = await Promise.all([getAdminPeople(), getAdminPlaces()]);
     setPeople(p);
@@ -996,26 +1015,48 @@ export default function ExhibitionWorkspace() {
       <ol className="mt-4 divide-y divide-line border-y border-line">
         {sections.map((section, index) => (
           <li key={section.id}>
-            <button
-              type="button"
-              onClick={() =>
-                setOpenId(openId === section.id ? null : section.id)
-              }
-              aria-expanded={openId === section.id}
-              className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:bg-heritage-green/5"
-            >
-              <span className="flex items-baseline gap-4">
-                <span className="font-display text-heading-s text-ochre-deep">
-                  {String(index + 1).padStart(2, "0")}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenId(openId === section.id ? null : section.id)
+                }
+                aria-expanded={openId === section.id}
+                className="flex flex-1 items-center justify-between gap-4 py-5 text-left transition-colors hover:bg-heritage-green/5"
+              >
+                <span className="flex items-baseline gap-4">
+                  <span className="font-display text-heading-s text-ochre-deep">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-display text-heading-s">
+                    {section.title}
+                  </span>
                 </span>
-                <span className="font-display text-heading-s">
-                  {section.title}
+                <span aria-hidden className="text-muted">
+                  {openId === section.id ? "−" : "+"}
                 </span>
-              </span>
-              <span aria-hidden className="text-muted">
-                {openId === section.id ? "−" : "+"}
-              </span>
-            </button>
+              </button>
+
+              {/* Move the chapter earlier or later in the exhibition */}
+              <button
+                type="button"
+                aria-label={`Move ${section.title} up`}
+                onClick={() => move(section.id, "up")}
+                disabled={moving || index === 0}
+                className="grid size-9 place-items-center text-muted hover:text-heritage-green disabled:opacity-30"
+              >
+                <ChevronUp size={18} aria-hidden />
+              </button>
+              <button
+                type="button"
+                aria-label={`Move ${section.title} down`}
+                onClick={() => move(section.id, "down")}
+                disabled={moving || index === sections.length - 1}
+                className="grid size-9 place-items-center text-muted hover:text-heritage-green disabled:opacity-30"
+              >
+                <ChevronDown size={18} aria-hidden />
+              </button>
+            </div>
 
             {openId === section.id && (
               <div className="pb-4">
